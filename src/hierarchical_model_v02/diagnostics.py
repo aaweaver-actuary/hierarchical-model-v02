@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from typing import Optional
 import numpy as np
 import matplotlib.pyplot as plt
 from sklearn.calibration import calibration_curve
@@ -18,7 +17,9 @@ def report_metrics(y_true: np.ndarray, y_prob: np.ndarray) -> dict:
     }
 
 
-def calibration_table(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 20) -> np.ndarray:
+def calibration_table(
+    y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 20
+) -> np.ndarray:
     y_true = np.asarray(y_true, dtype=int)
     y_prob = np.asarray(y_prob, dtype=float)
     qs = np.linspace(0, 1, n_bins + 1)
@@ -40,10 +41,12 @@ def calibration_table(y_true: np.ndarray, y_prob: np.ndarray, n_bins: int = 20) 
     return np.asarray(table)
 
 
-def plot_reliability_curve(y_true, y_prob, n_bins=20, ax = None):
+def plot_reliability_curve(y_true, y_prob, n_bins=20, ax=None):
     if ax is None:
         _, ax = plt.subplots(figsize=(5, 5))
-    frac_pos, mean_pred = calibration_curve(y_true, y_prob, n_bins=n_bins, strategy="uniform")
+    frac_pos, mean_pred = calibration_curve(
+        y_true, y_prob, n_bins=n_bins, strategy="uniform"
+    )
     ax.plot([0, 1], [0, 1], linestyle="--", color="gray")
     ax.plot(mean_pred, frac_pos, marker="o")
     ax.set_xlabel("Mean predicted probability")
@@ -53,7 +56,7 @@ def plot_reliability_curve(y_true, y_prob, n_bins=20, ax = None):
     return ax
 
 
-def plot_cumulative_gain(y_true, y_prob, ax= None):
+def plot_cumulative_gain(y_true, y_prob, ax=None):
     if ax is None:
         _, ax = plt.subplots(figsize=(6, 5))
     order = np.argsort(-y_prob)
@@ -71,13 +74,15 @@ def plot_cumulative_gain(y_true, y_prob, ax= None):
     return ax
 
 
-def plot_decile_lift(y_true, y_prob, ax = None, n_deciles: int = 10):
+def plot_decile_lift(y_true, y_prob, ax=None, n_deciles: int = 10):
     if ax is None:
         _, ax = plt.subplots(figsize=(7, 4))
     base = np.mean(y_true)
     qs = np.linspace(0, 1, n_deciles + 1)
-    edges = np.quantile(y_prob, qs)
-    print(type(edges))
+    edges = np.asarray(np.quantile(y_prob, qs))
+    # ensure edges is monotonic and has at least two elements
+    if edges.ndim != 1 or edges.size < 2:
+        edges = np.linspace(0.0, 1.0, n_deciles + 1)
     idx = np.clip(np.searchsorted(edges, y_prob, side="right") - 1, 0, len(edges) - 2)
     lifts = []
     labels = []
@@ -91,5 +96,3 @@ def plot_decile_lift(y_true, y_prob, ax = None, n_deciles: int = 10):
     ax.set_title("Decile Lift (higher is better)")
     ax.grid(axis="y", linestyle=":")
     return ax
-
-

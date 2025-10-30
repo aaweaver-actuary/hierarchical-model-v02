@@ -3,8 +3,11 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.linear_model import SGDClassifier
-from hierarchical_encoder import HierarchicalBetaBinomialEncoder, LevelSpec
-from diagnostics import (
+from hierarchical_model_v02.hierarchical_encoder import (
+    HierarchicalBetaBinomialEncoder,
+    LevelSpec,
+)
+from hierarchical_model_v02.diagnostics import (
     report_metrics,
     calibration_table,
     plot_reliability_curve,
@@ -20,12 +23,13 @@ stdout_handler = logging.StreamHandler()
 stdout_handler.setLevel(logging.INFO)
 log.addHandler(stdout_handler)
 
+
 def synth(n=20000, seed=0):
     rng = np.random.default_rng(seed)
     naics2 = rng.integers(10, 99, size=n).astype(str)
-    naics = [s + ''.join(rng.integers(0, 10, size=4).astype(str)) for s in naics2]
+    naics = [s + "".join(rng.integers(0, 10, size=4).astype(str)) for s in naics2]
     zip1 = rng.integers(0, 9, size=n).astype(str)
-    zips = [s + ''.join(rng.integers(0, 10, size=4).astype(str)) for s in zip1]
+    zips = [s + "".join(rng.integers(0, 10, size=4).astype(str)) for s in zip1]
 
     good_naics2 = set(list(naics2)[:8])
     naics_effect = np.array([1.0 if s[:2] in good_naics2 else 0.0 for s in naics])
@@ -43,7 +47,7 @@ def synth(n=20000, seed=0):
 def main():
     log.info("Generating synthetic data...")
     X, y = synth(n=50000, seed=42)
-    
+
     log.info("Splitting data into train and test sets...")
     n = len(y)
     idx = np.arange(n)
@@ -95,5 +99,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-
